@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moeen | Volunteer Auth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --offwhite: #f3f0ed;
+      --offwhite-2: #ece6e1;
+      --black: #121212;
+      --green: #0e8a72;
+      --red: #f24b4b;
+      --card: #fffdfa;
+      --muted: #5f5a57;
+      --ring: rgba(14, 138, 114, 0.24);
+      --shadow: 0 22px 56px rgba(18, 18, 18, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--black);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(242, 75, 75, 0.18) 0 18%, transparent 46%),
+        radial-gradient(circle at 85% 20%, rgba(14, 138, 114, 0.2) 0 20%, transparent 42%),
+        linear-gradient(135deg, var(--offwhite), var(--offwhite-2));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card { width: min(100%, 430px); background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+    .header { padding: 26px 24px 18px; border-bottom: 1px solid #e4ddd7; position: relative; }
+    .header::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: linear-gradient(90deg, var(--red) 0 33%, var(--green) 33% 66%, var(--black) 66% 100%); }
+    .title { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .tabs { display: flex; gap: 10px; margin-top: 16px; }
+    .tab { border: 1px solid #d8d0ca; background: #fdf8f4; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: 0.9rem; color: #463f3b; cursor: pointer; }
+    .tab.active { background: var(--black); border-color: var(--black); color: #fff; }
+    .body { padding: 22px 24px 24px; }
+    .meta { margin: 0 0 12px; color: var(--muted); font-size: 0.93rem; line-height: 1.45; }
+    .hint { margin: 0 0 14px; color: #59524d; font-size: 0.88rem; line-height: 1.45; background: #f4eeea; border: 1px solid #ddd4ce; border-radius: 12px; padding: 10px 12px; }
+    .form { display: grid; gap: 10px; }
+    .field-group { display: grid; gap: 6px; }
+    .signup-only[hidden], .login-only[hidden] { display: none !important; }
+    .label { font-size: 0.86rem; color: #41506a; font-weight: 600; }
+    .field { width: 100%; border: 1px solid #d8d0ca; border-radius: 12px; padding: 11px 12px; font: inherit; color: #1f1b19; background: #fffdfa; }
+    .field:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--ring); }
+    .btn { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; background: linear-gradient(120deg, var(--black) 0 70%, var(--red) 100%); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .divider { display: flex; align-items: center; gap: 10px; color: #6b625d; font-size: 0.82rem; margin: 14px 0; }
+    .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: #e4ddd7; }
+    .google-wrap { min-height: 44px; display: flex; justify-content: center; margin-bottom: 12px; }
+    .fallback-btn { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; background: linear-gradient(120deg, var(--green), #0c6f5c); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .provider-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+    .provider-btn { width: 100%; border: 1px solid #cdc4be; border-radius: 12px; padding: 11px 14px; background: #f8f3ef; color: #2f2a27; font: inherit; font-weight: 700; cursor: pointer; }
+    .status { margin-top: 14px; padding: 10px 12px; border-radius: 12px; font-size: 0.9rem; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: #e8f6f2; color: #0e6f5d; }
+    .status.warn { background: #ffefef; color: #8b2222; }
+    .foot { padding: 0 24px 24px; color: #615853; font-size: 0.8rem; line-height: 1.45; }
+    code { background: #f2ece8; border-radius: 6px; padding: 2px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <section class="header">
+      <h1 class="title" id="title">Welcome back</h1>
+      <p class="subtitle" id="subtitle">Use your email/password or Google to continue.</p>
+      <div class="tabs" role="tablist" aria-label="Auth mode">
+        <button class="tab active" id="loginTab" type="button">Login</button>
+        <button class="tab" id="signupTab" type="button">Sign up</button>
+      </div>
+    </section>
+
+    <section class="body">
+      <p class="meta" id="metaText">Login with your volunteer account.</p>
+      <p class="hint">Demo login: <strong>demo@moeen.com</strong> / <strong>Moeen@123</strong></p>
+
+      <form id="authForm" class="form" novalidate>
+        <div class="field-group signup-only" hidden>
+          <label class="label" for="firstName">First Name</label>
+          <input id="firstName" class="field" type="text" />
+        </div>
+        <div class="field-group signup-only" hidden>
+          <label class="label" for="lastName">Last Name</label>
+          <input id="lastName" class="field" type="text" />
+        </div>
+        <div class="field-group login-only">
+          <label class="label" for="identifier">Email Address</label>
+          <input id="identifier" class="field" type="email" required />
+        </div>
+        <div class="field-group signup-only" hidden>
+          <label class="label" for="email">Email Address</label>
+          <input id="email" class="field" type="email" />
+        </div>
+        <div class="field-group signup-only" hidden>
+          <label class="label" for="phone">Phone Number</label>
+          <input id="phone" class="field" type="tel" />
+        </div>
+        <div class="field-group">
+          <label class="label" for="password">Password</label>
+          <input id="password" class="field" type="password" required />
+        </div>
+        <div class="field-group signup-only" hidden>
+          <label class="label" for="confirmPassword">Re-enter Password</label>
+          <input id="confirmPassword" class="field" type="password" />
+        </div>
+        <button id="formSubmit" class="btn" type="submit">Login</button>
+      </form>
+
+      <div class="divider">or continue with</div>
+
+      <div id="g_id_onload"
+        data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+        data-callback="handleCredentialResponse"
+        data-auto_prompt="false">
+      </div>
+      <div class="google-wrap">
+        <div id="googleBtn" class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_blue" data-text="continue_with" data-size="large"></div>
+      </div>
+      <button type="button" id="fallback" class="fallback-btn" hidden>Continue with Google</button>
+
+      <div class="provider-actions">
+        <button type="button" id="providerLogin" class="provider-btn">Opportunity Provider Login</button>
+        <button type="button" id="providerSignup" class="provider-btn">Opportunity Provider Sign up</button>
+      </div>
+
+      <div id="status" class="status" aria-live="polite"></div>
+    </section>
+
+    <section class="foot">Replace <code>YOUR_GOOGLE_CLIENT_ID</code> and post the token to your backend verification endpoint.</section>
+  </main>
+
+  <script>
+    const USERS_KEY = "moeen_volunteer_accounts";
+    const PROFILE_KEY = "moeen_volunteer_profile";
+    const CURRENT_USER_KEY = "moeen_current_user";
+
+    const state = { mode: "login" };
+    const DEMO = { email: "demo@moeen.com", password: "Moeen@123", name: "Demo Volunteer" };
+
+    const els = {
+      loginTab: document.getElementById("loginTab"),
+      signupTab: document.getElementById("signupTab"),
+      title: document.getElementById("title"),
+      subtitle: document.getElementById("subtitle"),
+      meta: document.getElementById("metaText"),
+      status: document.getElementById("status"),
+      fallback: document.getElementById("fallback"),
+      form: document.getElementById("authForm"),
+      firstName: document.getElementById("firstName"),
+      lastName: document.getElementById("lastName"),
+      identifier: document.getElementById("identifier"),
+      email: document.getElementById("email"),
+      phone: document.getElementById("phone"),
+      password: document.getElementById("password"),
+      confirmPassword: document.getElementById("confirmPassword"),
+      formSubmit: document.getElementById("formSubmit"),
+      providerLogin: document.getElementById("providerLogin"),
+      providerSignup: document.getElementById("providerSignup")
+    };
+
+    function showStatus(message, type) {
+      els.status.textContent = message;
+      els.status.className = `status show ${type}`;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const signup = mode === "signup";
+      els.loginTab.classList.toggle("active", !signup);
+      els.signupTab.classList.toggle("active", signup);
+      els.title.textContent = signup ? "Create volunteer account" : "Welcome back";
+      els.subtitle.textContent = signup ? "Sign up to start applying." : "Use your email/password or Google to continue.";
+      els.meta.textContent = signup ? "Create an account with your details." : "Login with your volunteer account.";
+      document.querySelectorAll(".signup-only").forEach((el) => { el.hidden = !signup; });
+      document.querySelectorAll(".login-only").forEach((el) => { el.hidden = signup; });
+      els.identifier.required = !signup;
+      els.firstName.required = signup;
+      els.lastName.required = signup;
+      els.email.required = signup;
+      els.phone.required = signup;
+      els.confirmPassword.required = signup;
+      els.formSubmit.textContent = signup ? "Create account" : "Login";
+      els.status.className = "status";
+      els.status.textContent = "";
+    }
+
+    function persistCurrentUser(user) {
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+    }
+
+    function getAccounts() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
+    }
+
+    function parseJwt(jwt) {
+      const base64 = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const json = decodeURIComponent(atob(base64).split("").map((c) => `%${(`00${c.charCodeAt(0).toString(16)}`).slice(-2)}`).join(""));
+      return JSON.parse(json);
+    }
+
+    window.handleCredentialResponse = (response) => {
+      if (!response?.credential) {
+        showStatus("Google sign-in failed. Please try again.", "warn");
+        return;
+      }
+      try {
+        const data = parseJwt(response.credential);
+        const user = {
+          role: "volunteer",
+          name: data.name || "Volunteer",
+          email: (data.email || "").toLowerCase(),
+          provider: "google"
+        };
+        persistCurrentUser(user);
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({
+          name: user.name,
+          email: user.email,
+          phone: "",
+          location: "",
+          skills: "",
+          weekdays: "",
+          weekends: "",
+          summary: ""
+        }));
+        showStatus("Google sign-in successful. Redirecting...", "ok");
+        setTimeout(() => { window.location.href = "home.html"; }, 700);
+      } catch {
+        showStatus("Authenticated, but profile parsing failed.", "warn");
+      }
+    };
+
+    els.form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const password = els.password.value;
+
+      if (state.mode === "signup") {
+        const firstName = els.firstName.value.trim();
+        const lastName = els.lastName.value.trim();
+        const email = els.email.value.trim().toLowerCase();
+        const phone = els.phone.value.trim();
+        const confirmPassword = els.confirmPassword.value;
+
+        if (!firstName || !lastName || !email || !phone || !password || !confirmPassword) {
+          showStatus("Please complete all sign-up fields.", "warn");
+          return;
+        }
+        if (password !== confirmPassword) {
+          showStatus("Passwords do not match.", "warn");
+          return;
+        }
+
+        const accounts = getAccounts();
+        if (accounts.some((acc) => acc.email === email)) {
+          showStatus("An account with this email already exists.", "warn");
+          return;
+        }
+
+        accounts.push({ email, password, name: `${firstName} ${lastName}`.trim(), phone });
+        saveAccounts(accounts);
+
+        const user = { role: "volunteer", name: `${firstName} ${lastName}`.trim(), email };
+        persistCurrentUser(user);
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({
+          name: user.name,
+          email,
+          phone,
+          location: "",
+          skills: "",
+          weekdays: "",
+          weekends: "",
+          summary: ""
+        }));
+
+        showStatus("Account created successfully. Redirecting...", "ok");
+        setTimeout(() => { window.location.href = "home.html"; }, 700);
+        return;
+      }
+
+      const email = els.identifier.value.trim().toLowerCase();
+      if (!email || !password) {
+        showStatus("Please enter both email and password.", "warn");
+        return;
+      }
+
+      if (email === DEMO.email && password === DEMO.password) {
+        persistCurrentUser({ role: "volunteer", name: DEMO.name, email: DEMO.email });
+        showStatus("Login successful. Redirecting...", "ok");
+        setTimeout(() => { window.location.href = "home.html"; }, 700);
+        return;
+      }
+
+      const account = getAccounts().find((acc) => acc.email === email && acc.password === password);
+      if (!account) {
+        showStatus("Invalid credentials.", "warn");
+        return;
+      }
+
+      persistCurrentUser({ role: "volunteer", name: account.name, email: account.email });
+      showStatus("Login successful. Redirecting...", "ok");
+      setTimeout(() => { window.location.href = "home.html"; }, 700);
+    });
+
+    els.loginTab.addEventListener("click", () => setMode("login"));
+    els.signupTab.addEventListener("click", () => setMode("signup"));
+    els.providerLogin.addEventListener("click", () => { window.location.href = "provider-auth.html#login"; });
+    els.providerSignup.addEventListener("click", () => { window.location.href = "provider-auth.html#signup"; });
+    els.fallback.addEventListener("click", () => { showStatus("Google script not loaded. Check network settings.", "warn"); });
+
+    setMode("login");
+
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const rendered = document.querySelector("iframe[title='Sign in with Google Button']");
+        if (!rendered) {
+          document.getElementById("googleBtn").style.display = "none";
+          els.fallback.hidden = false;
+        }
+      }, 1200);
+    });
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>

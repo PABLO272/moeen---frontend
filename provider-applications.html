@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moeen | Applications</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+  <script>
+    MoeenAuth.guard({ role: "provider", redirect: "provider-auth.html#login" });
+    document.addEventListener("DOMContentLoaded", () => MoeenAuth.wireLogout());
+  </script>  <style>
+    :root {
+      --offwhite: #f3f0ed;
+      --offwhite-soft: #ece6e1;
+      --black: #121212;
+      --green: #0e8a72;
+      --red: #f24b4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--black);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(242, 75, 75, 0.15) 0 15%, transparent 40%),
+        radial-gradient(circle at 90% 12%, rgba(14, 138, 114, 0.18) 0 18%, transparent 44%),
+        linear-gradient(135deg, var(--offwhite), var(--offwhite-soft));
+    }
+    .top-strip { height: 6px; background: linear-gradient(90deg, var(--red) 0 33%, var(--green) 33% 66%, var(--black) 66% 100%); }
+    .shell { max-width: 1220px; margin: 0 auto; padding: 20px 28px 52px; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0 24px; }
+    .title { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -0.02em; }
+    .logout { text-decoration: none; color: #fff; background: var(--black); padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; }
+    .nav { margin: 4px 0 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-link { text-decoration: none; color: #3e3732; background: rgba(255, 253, 250, 0.75); border: 1px solid #d9d1cb; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
+    .nav-link.active { color: #fff; background: var(--black); border-color: var(--black); }
+    .card { background: rgba(255, 253, 250, 0.88); border: 1px solid #d8d0ca; border-radius: 26px; box-shadow: 0 20px 48px rgba(18, 18, 18, 0.1); padding: 24px; }
+    .headline h1 { margin: 0; letter-spacing: -0.02em; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+    .sub { margin: 8px 0 0; color: #5f5651; line-height: 1.6; font-size: 0.95rem; max-width: 720px; }
+    .controls { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .chip { border: 1px solid #d9d1cb; background: #fffdfa; color: #2b2622; padding: 8px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--black); color: #fff; border-color: var(--black); }
+    .table-wrap { margin-top: 16px; overflow-x: auto; border: 1px solid #ddd4ce; border-radius: 16px; background: #fffdfa; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #ece4df; font-size: 0.92rem; }
+    th { color: #4e4540; font-size: 0.82rem; letter-spacing: 0.02em; text-transform: uppercase; background: #fbf7f4; }
+    tr:last-child td { border-bottom: 0; }
+    .tag { display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1px solid transparent; }
+    .status-pending { background: #fff5dd; color: #8a5d00; border-color: #f1dfb0; }
+    .status-reviewed { background: #e8f6f2; color: #0e6f5d; border-color: #cfe9e2; }
+    .status-shortlisted { background: #eef2ff; color: #2b4ed4; border-color: #d8e0ff; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { border: 1px solid #d9d1cb; border-radius: 10px; padding: 7px 10px; background: #fffdfa; color: #2b2622; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .btn.primary { background: var(--black); color: #fff; border-color: var(--black); }
+    .empty { margin-top: 14px; display: none; border-radius: 12px; border: 1px dashed #d6cbc4; padding: 14px; color: #5f5651; background: #fffdfa; font-size: 0.92rem; }
+    @media (max-width: 768px) {
+      .shell { padding: 16px 16px 36px; }
+      .card { border-radius: 20px; padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip"></div>
+  <div class="shell">
+    <header class="header">
+      <h1 class="title">Opportunity Provider Workspace</h1>
+      <a class="logout" href="index.html">Log out</a>
+    </header>
+
+    <nav class="nav" aria-label="Provider menu">
+      <a class="nav-link" href="provider-home.html">Home</a>
+      <a class="nav-link" href="provider-post.html">Post Opportunity</a>
+      <a class="nav-link active" href="provider-applications.html">Applications</a>
+      <a class="nav-link" href="provider-profile.html">Organization Profile</a>
+    </nav>
+
+    <main class="card">
+      <section class="headline">
+        <h1>Applicant Tracking</h1>
+        <p class="sub">Review candidate progress and move strong applicants to the next stage.</p>
+      </section>
+
+      <section class="controls" aria-label="Application status filters">
+        <button class="chip active" type="button" data-status="all">All</button>
+        <button class="chip" type="button" data-status="pending">Pending</button>
+        <button class="chip" type="button" data-status="reviewed">Reviewed</button>
+        <button class="chip" type="button" data-status="shortlisted">Shortlisted</button>
+      </section>
+
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Opportunity</th>
+              <th>Applied On</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="applicationsBody"></tbody>
+        </table>
+      </section>
+
+      <p id="emptyState" class="empty">No applications match this status filter.</p>
+    </main>
+  </div>
+
+  <script>
+    const APPS_KEY = "moeen_applications";
+    const chips = Array.from(document.querySelectorAll(".chip"));
+    const tbody = document.getElementById("applicationsBody");
+    const emptyState = document.getElementById("emptyState");
+    let activeStatus = "all";
+
+    function formatDate(dateIso) {
+      const date = new Date(dateIso);
+      return Number.isNaN(date.getTime()) ? "-" : date.toLocaleDateString();
+    }
+
+    function getStatusClass(status) {
+      return status === "reviewed"
+        ? "status-reviewed"
+        : status === "shortlisted"
+          ? "status-shortlisted"
+          : "status-pending";
+    }
+
+    function saveApplications(apps) {
+      localStorage.setItem(APPS_KEY, JSON.stringify(apps));
+    }
+
+    function loadApplications() {
+      const apps = JSON.parse(localStorage.getItem(APPS_KEY) || "[]");
+      apps.sort((a, b) => new Date(b.appliedOn) - new Date(a.appliedOn));
+      return apps;
+    }
+
+    function setStatus(appId, status) {
+      const apps = loadApplications();
+      const target = apps.find((app) => app.id === appId);
+      if (!target) return;
+      target.status = status;
+      saveApplications(apps);
+      render();
+    }
+
+    function rowHtml(app) {
+      const label = app.status.charAt(0).toUpperCase() + app.status.slice(1);
+      return `
+        <tr data-status="${app.status}">
+          <td>${app.applicantName}<br /><small>${app.email}</small></td>
+          <td>${app.opportunityTitle}<br /><small>${app.company || "Moeen Partner"}</small></td>
+          <td>${formatDate(app.appliedOn)}</td>
+          <td><span class="tag ${getStatusClass(app.status)}">${label}</span></td>
+          <td>
+            <div class="actions">
+              <button class="btn" type="button" data-action="cv" data-id="${app.id}">CV: ${app.cvName || "N/A"}</button>
+              <button class="btn" type="button" data-action="reviewed" data-id="${app.id}">Mark Reviewed</button>
+              <button class="btn primary" type="button" data-action="shortlisted" data-id="${app.id}">Shortlist</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function render() {
+      const apps = loadApplications().filter((app) => activeStatus === "all" || app.status === activeStatus);
+      tbody.innerHTML = apps.map(rowHtml).join("");
+      emptyState.style.display = apps.length ? "none" : "block";
+    }
+
+    tbody.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === "reviewed") setStatus(id, "reviewed");
+      if (action === "shortlisted") setStatus(id, "shortlisted");
+      if (action === "cv") alert("CV file: " + btn.textContent.replace("CV: ", ""));
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((item) => item.classList.remove("active"));
+        chip.classList.add("active");
+        activeStatus = chip.dataset.status;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
+

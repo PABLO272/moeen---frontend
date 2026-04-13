@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moeen | Provider Auth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --offwhite: #f3f0ed;
+      --offwhite-2: #ece6e1;
+      --black: #121212;
+      --green: #0e8a72;
+      --red: #f24b4b;
+      --card: #fffdfa;
+      --muted: #5f5a57;
+      --ring: rgba(14, 138, 114, 0.24);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--black);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(242, 75, 75, 0.18) 0 18%, transparent 46%),
+        radial-gradient(circle at 85% 20%, rgba(14, 138, 114, 0.2) 0 20%, transparent 42%),
+        linear-gradient(135deg, var(--offwhite), var(--offwhite-2));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card { width: min(100%, 430px); background: var(--card); border-radius: 22px; box-shadow: 0 22px 56px rgba(18, 18, 18, 0.14); overflow: hidden; }
+    .header { padding: 26px 24px 18px; border-bottom: 1px solid #e4ddd7; position: relative; }
+    .header::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: linear-gradient(90deg, var(--red) 0 33%, var(--green) 33% 66%, var(--black) 66% 100%); }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .tabs { display: flex; gap: 10px; margin-top: 16px; }
+    .tab { border: 1px solid #d8d0ca; background: #fdf8f4; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: 0.9rem; color: #463f3b; cursor: pointer; }
+    .tab.active { background: var(--black); color: #fff; border-color: var(--black); }
+    .body { padding: 22px 24px 24px; }
+    .hint { margin: 0 0 14px; color: #59524d; font-size: 0.9rem; line-height: 1.5; background: #f4eeea; border: 1px solid #ddd4ce; border-radius: 12px; padding: 10px 12px; }
+    .form { display: grid; gap: 10px; }
+    .field-group { display: grid; gap: 6px; }
+    .signup-only[hidden] { display: none !important; }
+    .label { font-size: 0.86rem; color: #41506a; font-weight: 600; }
+    .field { width: 100%; border: 1px solid #d8d0ca; border-radius: 12px; padding: 11px 12px; font: inherit; color: #1f1b19; background: #fffdfa; }
+    .field:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--ring); }
+    .btn { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; background: linear-gradient(120deg, var(--black) 0 70%, var(--red) 100%); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .back { display: inline-block; margin-top: 12px; font-size: 0.88rem; color: #35302d; text-decoration: none; }
+    .status { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 0.9rem; display: none; }
+    .status.show { display: block; }
+    .status.ok { background: #e8f6f2; color: #0e6f5d; }
+    .status.warn { background: #ffefef; color: #8b2222; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <section class="header">
+      <h1 id="title">Provider Login</h1>
+      <p class="subtitle" id="subtitle">Sign in to manage opportunities.</p>
+      <div class="tabs" role="tablist" aria-label="Provider auth mode">
+        <button id="loginTab" class="tab active" type="button">Login</button>
+        <button id="signupTab" class="tab" type="button">Sign up</button>
+      </div>
+    </section>
+
+    <section class="body">
+      <p class="hint" id="hint">Demo login: <strong>provider@moeen.com</strong> / <strong>Provider@123</strong></p>
+
+      <form id="providerForm" class="form" novalidate>
+        <div class="field-group signup-only" hidden>
+          <label class="label" for="orgName">Organization Name</label>
+          <input id="orgName" class="field" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="label" for="email">Email Address</label>
+          <input id="email" class="field" type="email" required />
+        </div>
+        <div class="field-group">
+          <label class="label" for="password">Password</label>
+          <input id="password" class="field" type="password" required />
+        </div>
+        <div class="field-group signup-only" hidden>
+          <label class="label" for="confirmPassword">Re-enter Password</label>
+          <input id="confirmPassword" class="field" type="password" />
+        </div>
+        <button id="submitBtn" type="submit" class="btn">Login</button>
+      </form>
+
+      <div id="status" class="status" aria-live="polite"></div>
+      <a class="back" href="index.html">Back to main login</a>
+    </section>
+  </main>
+
+  <script>
+    const ACCOUNTS_KEY = "moeen_provider_accounts";
+    const PROFILE_KEY = "moeen_provider_profile";
+    const CURRENT_USER_KEY = "moeen_current_user";
+
+    const state = { mode: "login" };
+    const DEMO = { email: "provider@moeen.com", password: "Provider@123", orgName: "Moeen Demo Provider" };
+
+    const els = {
+      loginTab: document.getElementById("loginTab"),
+      signupTab: document.getElementById("signupTab"),
+      title: document.getElementById("title"),
+      subtitle: document.getElementById("subtitle"),
+      hint: document.getElementById("hint"),
+      form: document.getElementById("providerForm"),
+      orgName: document.getElementById("orgName"),
+      email: document.getElementById("email"),
+      password: document.getElementById("password"),
+      confirmPassword: document.getElementById("confirmPassword"),
+      submitBtn: document.getElementById("submitBtn"),
+      status: document.getElementById("status")
+    };
+
+    function showStatus(message, type) {
+      els.status.textContent = message;
+      els.status.className = `status show ${type}`;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const signup = mode === "signup";
+      els.loginTab.classList.toggle("active", !signup);
+      els.signupTab.classList.toggle("active", signup);
+      els.title.textContent = signup ? "Provider Sign up" : "Provider Login";
+      els.subtitle.textContent = signup ? "Create your provider account." : "Sign in to manage opportunities.";
+      els.submitBtn.textContent = signup ? "Create Provider Account" : "Login";
+      document.querySelectorAll(".signup-only").forEach((el) => { el.hidden = !signup; });
+      els.orgName.required = signup;
+      els.confirmPassword.required = signup;
+      els.hint.textContent = signup ? "Create a provider account using your organization details." : "Demo login: provider@moeen.com / Provider@123";
+      els.status.className = "status";
+      els.status.textContent = "";
+    }
+
+    function getAccounts() {
+      return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function setCurrent(user) {
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+    }
+
+    els.form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const email = els.email.value.trim().toLowerCase();
+      const password = els.password.value;
+
+      if (!email || !password) {
+        showStatus("Please enter email and password.", "warn");
+        return;
+      }
+
+      if (state.mode === "signup") {
+        const orgName = els.orgName.value.trim();
+        const confirmPassword = els.confirmPassword.value;
+        if (!orgName || !confirmPassword) {
+          showStatus("Please complete all sign-up fields.", "warn");
+          return;
+        }
+        if (password !== confirmPassword) {
+          showStatus("Passwords do not match.", "warn");
+          return;
+        }
+
+        const accounts = getAccounts();
+        if (accounts.some((acc) => acc.email === email)) {
+          showStatus("An account with this email already exists.", "warn");
+          return;
+        }
+
+        accounts.push({ email, password, orgName });
+        saveAccounts(accounts);
+
+        setCurrent({ role: "provider", email, orgName });
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({
+          orgName,
+          orgEmail: email,
+          orgPhone: "",
+          industry: "",
+          website: "",
+          address: "",
+          about: ""
+        }));
+
+        showStatus("Provider account created. Redirecting...", "ok");
+        setTimeout(() => { window.location.href = "provider-home.html"; }, 700);
+        return;
+      }
+
+      if (email === DEMO.email && password === DEMO.password) {
+        setCurrent({ role: "provider", email: DEMO.email, orgName: DEMO.orgName });
+        showStatus("Login successful. Redirecting...", "ok");
+        setTimeout(() => { window.location.href = "provider-home.html"; }, 700);
+        return;
+      }
+
+      const account = getAccounts().find((acc) => acc.email === email && acc.password === password);
+      if (!account) {
+        showStatus("Invalid credentials.", "warn");
+        return;
+      }
+
+      setCurrent({ role: "provider", email: account.email, orgName: account.orgName });
+      showStatus("Login successful. Redirecting...", "ok");
+      setTimeout(() => { window.location.href = "provider-home.html"; }, 700);
+    });
+
+    els.loginTab.addEventListener("click", () => setMode("login"));
+    els.signupTab.addEventListener("click", () => setMode("signup"));
+
+    setMode(window.location.hash === "#signup" ? "signup" : "login");
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moeen Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+  <script>
+    MoeenAuth.guard({ redirect: "index.html" });
+    document.addEventListener("DOMContentLoaded", () => MoeenAuth.wireLogout());
+  </script>  <style>
+    :root { --offwhite: #f3f0ed; --black: #121212; --green: #0e8a72; --red: #f24b4b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Space Grotesk", sans-serif;
+      background: linear-gradient(135deg, var(--offwhite), #ece6e1);
+      color: var(--black);
+      padding: 24px;
+    }
+    .card { width: min(100%, 620px); background: #fffdfa; border-radius: 20px; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.12); overflow: hidden; }
+    .top { height: 6px; background: linear-gradient(90deg, var(--red) 0 33%, var(--green) 33% 66%, var(--black) 66% 100%); }
+    .content { padding: 26px; }
+    h1 { margin: 0 0 10px; font-size: 2rem; }
+    p { margin: 0 0 20px; color: #564f4a; }
+    a { display: inline-block; text-decoration: none; background: #121212; color: #fff; border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="top"></div>
+    <section class="content">
+      <h1>Frontend Integration Check</h1>
+      <p>This page is available for quick UI smoke testing and backend endpoint checks.</p>
+      <a href="index.html">Back to Login</a>
+    </section>
+  </main>
+</body>
+</html>
+

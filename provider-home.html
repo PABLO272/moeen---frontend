@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moeen | Provider Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+  <script>
+    MoeenAuth.guard({ role: "provider", redirect: "provider-auth.html#login" });
+    document.addEventListener("DOMContentLoaded", () => MoeenAuth.wireLogout());
+  </script>  <style>
+    :root {
+      --offwhite: #f3f0ed;
+      --offwhite-soft: #ece6e1;
+      --black: #121212;
+      --green: #0e8a72;
+      --red: #f24b4b;
+      --text-muted: #625a55;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      min-height: 100vh;
+      color: var(--black);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(242, 75, 75, 0.14) 0 16%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(14, 138, 114, 0.16) 0 20%, transparent 45%),
+        linear-gradient(135deg, var(--offwhite), var(--offwhite-soft));
+    }
+
+    .top-strip {
+      height: 6px;
+      background: linear-gradient(90deg, var(--red) 0 33%, var(--green) 33% 66%, var(--black) 66% 100%);
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 28px 52px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 0 24px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+    }
+
+    .logo-frame {
+      width: 138px;
+      height: 64px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: transparent;
+    }
+
+    .logo {
+      width: 138px;
+      height: 64px;
+      object-fit: cover;
+      object-position: center 19%;
+      display: block;
+      mix-blend-mode: multiply;
+      filter: contrast(1.08) saturate(1.05);
+    }
+
+    .logo-fallback {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #171334;
+      font-size: 1.6rem;
+    }
+
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: conic-gradient(var(--red) 0 33%, var(--green) 33% 66%, var(--black) 66% 100%);
+    }
+
+    .logout {
+      text-decoration: none;
+      color: #fff;
+      background: var(--black);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .nav {
+      margin: 4px 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: #3e3732;
+      background: rgba(255, 253, 250, 0.75);
+      border: 1px solid #d9d1cb;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: all .15s ease;
+    }
+
+    .nav-link.active {
+      color: #fff;
+      background: var(--black);
+      border-color: var(--black);
+    }
+
+    .nav-link:hover {
+      border-color: #b8b0aa;
+    }
+
+    .hero {
+      margin-top: 20px;
+      background: rgba(255, 253, 250, 0.7);
+      border: 1px solid #d8d0ca;
+      border-radius: 30px;
+      box-shadow: 0 22px 52px rgba(18, 18, 18, 0.12);
+      padding: 34px 36px 30px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 138, 114, 0.18), transparent 68%);
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      max-width: 740px;
+      text-align: center;
+      margin-inline: auto;
+    }
+
+    .about-block {
+      margin-top: 8px;
+      background: rgba(255, 253, 250, 0.9);
+      border: 1px solid #dcd3cd;
+      border-radius: 28px;
+      padding: 30px 30px 24px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.65),
+        0 10px 28px rgba(18, 18, 18, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-block::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(242, 75, 75, 0.08), rgba(14, 138, 114, 0.1));
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .about-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .about-headline {
+      margin: 6px 0 10px;
+      font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+      letter-spacing: -0.02em;
+    }
+
+    .about-sub {
+      margin: 0 auto 24px;
+      max-width: 860px;
+      color: #5a524d;
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .about-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(18, 18, 18, 0.16);
+      box-shadow: 0 18px 30px rgba(18, 18, 18, 0.16);
+      background: #151515;
+      min-height: 200px;
+      isolation: isolate;
+    }
+
+    .about-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    .about-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.55) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .card-caption {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      color: #f7f5f1;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      text-shadow: 0 8px 16px rgba(0, 0, 0, 0.55);
+      z-index: 2;
+      padding-top: 10px;
+    }
+
+    .card-caption::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 0;
+      width: 72%;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f24b4b 0%, #0e8a72 55%, #121212 100%);
+      box-shadow:
+        0 0 16px rgba(242, 75, 75, 0.85),
+        0 0 18px rgba(14, 138, 114, 0.85),
+        0 0 22px rgba(18, 18, 18, 0.7);
+    }
+
+    .about-note {
+      margin-top: 16px;
+      color: #5a524d;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .clients {
+      margin-top: 24px;
+      background: transparent;
+      border: none;
+      border-radius: 28px;
+      padding: 26px 24px 20px;
+      box-shadow: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clients h3 {
+      margin: 0 0 14px;
+      font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+      letter-spacing: -0.01em;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .client-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .client-chip {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 218, 212, 0.7);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: center;
+      font-weight: 700;
+      color: #3b3430;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 70px;
+    }
+
+    .client-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #5a524d;
+      letter-spacing: 0.02em;
+    }
+
+    .client-chip img {
+      max-height: 46px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      display: block;
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    .chip-shepherd img {
+      max-height: 60px;
+    }
+
+    .chip-ewb {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(226, 218, 212, 0.7);
+      color: #3b3430;
+    }
+
+    .chip-ewb .client-name {
+      color: #5a524d;
+    }
+
+    .chip-ewb img {
+      filter: saturate(1.1) contrast(1.15) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+      max-height: 76px;
+      max-width: 100%;
+      width: 100%;
+      object-fit: contain;
+    }
+
+    .clients::before {
+      content: "";
+      position: absolute;
+      inset: -10%;
+      background-image: url("WhatsApp Image 2026-03-31 at 17.35.41.jpeg");
+      background-size: cover;
+      background-position: center;
+      filter: blur(10px) saturate(1.05);
+      opacity: 0.35;
+      z-index: 0;
+    }
+
+    .clients::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(243, 240, 237, 0.88), rgba(236, 230, 225, 0.9));
+      z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+      .shell {
+        padding: 16px 16px 36px;
+      }
+
+      .header {
+        padding-bottom: 18px;
+      }
+
+      .logo-frame {
+        width: 118px;
+        height: 56px;
+      }
+
+      .logo {
+        width: 118px;
+        height: 56px;
+      }
+
+      .hero {
+        padding: 24px 16px;
+        border-radius: 22px;
+      }
+
+      .about-block {
+        padding: 22px 18px;
+        border-radius: 22px;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .clients {
+        padding: 20px 16px;
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip"></div>
+  <div class="shell">
+    <header class="header">
+      <div class="logo-wrap">
+        <div class="logo-frame">
+          <img
+            id="moeenLogo"
+            class="logo"
+            src="moeen-logo.jpeg"
+            alt="Moeen logo"
+            onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
+          />
+        </div>
+        <div id="logoFallback" class="logo-fallback" aria-label="Moeen logo fallback">
+          <span class="logo-mark"></span>
+          <span>moeen</span>
+        </div>
+      </div>
+      <a class="logout" href="index.html">Log out</a>
+    </header>
+
+    <nav class="nav" aria-label="Provider menu">
+      <a class="nav-link active" href="provider-home.html">Home</a>
+      <a class="nav-link" href="provider-post.html">Post Opportunity</a>
+      <a class="nav-link" href="provider-applications.html">Applications</a>
+      <a class="nav-link" href="provider-profile.html">Organization Profile</a>
+    </nav>
+
+    <main class="hero">
+      <section class="about-block" aria-label="About provider workspace">
+        <div class="about-inner">
+          <h1>Build Your Team Through Moeen</h1>
+          <p class="about-sub">Moeen helps opportunity providers reach motivated youth for short-term gigs, project-based roles, internships, and long-term pathways.</p>
+          <p class="about-sub">Post opportunities, track applicants, and grow trusted partnerships with students who are ready to contribute across Bahrain.</p>
+
+          <div class="about-grid">
+            <figure class="about-card">
+              <img src="WhatsApp Image 2026-03-31 at 17.34.10.jpeg" alt="Provider team leading exhibition support" />
+              <span class="card-caption">Post Roles for Live Events</span>
+            </figure>
+            <figure class="about-card">
+              <img src="WhatsApp Image 2026-03-31 at 17.34.35.jpeg" alt="Provider team at conference activation" />
+              <span class="card-caption">Review Applications Fast</span>
+            </figure>
+            <figure class="about-card">
+              <img src="WhatsApp Image 2026-03-31 at 17.35.07.jpeg" alt="Cultural program supported by youth" />
+              <span class="card-caption">Build Long-Term Talent Pipelines</span>
+            </figure>
+          </div>
+          <div class="about-note">One workspace for posting, selecting, and managing youth opportunities.</div>
+        </div>
+      </section>
+
+      <section class="clients" aria-label="Clients and partners">
+        <h3>Active Organizations on Moeen</h3>
+        <div class="client-grid">
+          <div class="client-chip">
+            <div class="client-name">Bahrain Polytechnic</div>
+            <img src="client-bahrain-polytechnic.jpg" alt="Bahrain Polytechnic logo" />
+          </div>
+          <div class="client-chip chip-shepherd">
+            <div class="client-name">Shepherds Studio</div>
+            <img src="client-shepherd-studio.png" alt="Shepherd Studio logo" />
+          </div>
+          <div class="client-chip">
+            <div class="client-name">Sellou App</div>
+            <img src="client-sellou.svg" alt="Sellou logo" />
+          </div>
+          <div class="client-chip">
+            <div class="client-name">American Hospital Bahrain</div>
+            <img src="client-american-mission-hospital.png" alt="American Mission Hospital Bahrain logo" />
+          </div>
+          <div class="client-chip chip-ewb">
+            <div class="client-name">Exhibition World Bahrain</div>
+            <img src="client-exhibition-world-bahrain.png" alt="Exhibition World Bahrain logo" />
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+

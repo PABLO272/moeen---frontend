@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moeen | Application</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+  <script>
+    MoeenAuth.guard({ role: "volunteer", redirect: "index.html" });
+    document.addEventListener("DOMContentLoaded", () => MoeenAuth.wireLogout());
+  </script>  <style>
+    :root {
+      --offwhite: #f3f0ed;
+      --offwhite-soft: #ece6e1;
+      --black: #121212;
+      --green: #0e8a72;
+      --red: #f24b4b;
+      --text-muted: #625a55;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      min-height: 100vh;
+      color: var(--black);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(242, 75, 75, 0.14) 0 16%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(14, 138, 114, 0.16) 0 20%, transparent 45%),
+        linear-gradient(135deg, var(--offwhite), var(--offwhite-soft));
+    }
+    .top-strip { height: 6px; background: linear-gradient(90deg, var(--red) 0 33%, var(--green) 33% 66%, var(--black) 66% 100%); }
+    .shell { max-width: 920px; margin: 0 auto; padding: 20px 28px 52px; }
+    .card {
+      margin-top: 20px;
+      background: rgba(255, 253, 250, 0.9);
+      border: 1px solid #d8d0ca;
+      border-radius: 28px;
+      box-shadow: 0 22px 52px rgba(18, 18, 18, 0.1);
+      padding: 32px;
+    }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -0.02em; }
+    .subhead { margin: 10px 0 18px; color: var(--text-muted); font-size: 1.02rem; line-height: 1.6; }
+    .meta-box {
+      margin-bottom: 14px;
+      border: 1px solid #d9d1cb;
+      border-radius: 14px;
+      padding: 12px;
+      background: #fffdfa;
+      font-size: 0.92rem;
+      color: #4f4742;
+    }
+    .meta-box strong { color: #2e2926; }
+    form { display: grid; gap: 14px; }
+    .row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    label { font-size: 0.86rem; font-weight: 700; color: #3f3732; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #d8d0ca;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font: inherit;
+      color: #1f1b19;
+      background: #fffdfa;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      text-decoration: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid #d9d1cb;
+      color: #2b2622;
+      background: #fffdfa;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--black); color: #fff; border-color: var(--black); }
+    .status {
+      display: none;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+    .status.show { display: block; }
+    .status.ok { background: #e8f6f2; color: #0e6f5d; }
+    .status.warn { background: #ffefef; color: #8b2222; }
+    @media (max-width: 768px) {
+      .shell { padding: 16px 16px 36px; }
+      .card { padding: 24px 18px; border-radius: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip"></div>
+  <div class="shell">
+    <main class="card">
+      <h1>Application Form</h1>
+      <p class="subhead">Submit your application for the selected opportunity.</p>
+
+      <div id="opportunityMeta" class="meta-box">
+        <strong>Opportunity:</strong> <span id="metaTitle">General Opportunity</span><br />
+        <strong>Organization:</strong> <span id="metaCompany">Moeen Partner</span><br />
+        <strong>Type:</strong> <span id="metaType">Volunteer</span>
+      </div>
+
+      <form id="applicationForm" novalidate>
+        <div class="row">
+          <div>
+            <label for="fullName">Full Name</label>
+            <input id="fullName" name="fullName" type="text" required />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" required />
+          </div>
+          <div>
+            <label for="role">Opportunity Type</label>
+            <select id="role" name="role" required>
+              <option value="">Select type</option>
+              <option>Job</option>
+              <option>Event</option>
+              <option>Volunteer</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="summary">Short Summary</label>
+          <textarea id="summary" name="summary" required></textarea>
+        </div>
+
+        <div>
+          <label for="cv">Upload CV</label>
+          <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx" required />
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" type="submit">Submit Application</button>
+          <a class="btn" href="opportunities.html">Back to Opportunities</a>
+        </div>
+
+        <div id="status" class="status" aria-live="polite"></div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const PROFILE_KEY = "moeen_volunteer_profile";
+    const APPS_KEY = "moeen_applications";
+
+    const form = document.getElementById("applicationForm");
+    const statusEl = document.getElementById("status");
+    const params = new URLSearchParams(window.location.search);
+
+    const opportunity = {
+      id: params.get("id") || `opp-${Date.now()}`,
+      title: params.get("title") || "General Opportunity",
+      company: params.get("company") || "Moeen Partner",
+      type: params.get("type") || "Volunteer"
+    };
+
+    document.getElementById("metaTitle").textContent = opportunity.title;
+    document.getElementById("metaCompany").textContent = opportunity.company;
+    document.getElementById("metaType").textContent = opportunity.type;
+
+    const savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    if (savedProfile) {
+      document.getElementById("fullName").value = savedProfile.name || "";
+      document.getElementById("email").value = savedProfile.email || "";
+      document.getElementById("phone").value = savedProfile.phone || "";
+      document.getElementById("summary").value = savedProfile.summary || "";
+    }
+
+    document.getElementById("role").value = opportunity.type;
+
+    function showStatus(message, type) {
+      statusEl.textContent = message;
+      statusEl.className = `status show ${type}`;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const type = document.getElementById("role").value.trim();
+      const summary = document.getElementById("summary").value.trim();
+      const cvFile = document.getElementById("cv").files[0];
+
+      if (!fullName || !email || !phone || !type || !summary || !cvFile) {
+        showStatus("Please complete all required fields.", "warn");
+        return;
+      }
+
+      const currentApps = JSON.parse(localStorage.getItem(APPS_KEY) || "[]");
+      currentApps.unshift({
+        id: `app-${Date.now()}`,
+        applicantName: fullName,
+        email,
+        phone,
+        type,
+        summary,
+        cvName: cvFile.name,
+        opportunityId: opportunity.id,
+        opportunityTitle: opportunity.title,
+        company: opportunity.company,
+        status: "pending",
+        appliedOn: new Date().toISOString()
+      });
+      localStorage.setItem(APPS_KEY, JSON.stringify(currentApps));
+
+      showStatus("Application submitted successfully.", "ok");
+      setTimeout(() => {
+        window.location.href = "opportunities.html";
+      }, 800);
+    });
+  </script>
+</body>
+</html>
+
